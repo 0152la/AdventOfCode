@@ -2,11 +2,14 @@ use std::env;
 use std::fs;
 use std::process;
 
-use intmap::{IntMap};
+use intmap::IntMap;
 
-fn count_instances(mut data: Vec<String>) -> u64 {
+fn count_instances(mut data: Vec<String>, p2: bool) -> u64 {
     data.sort();
-    let data = data.iter().map(|s| s.parse::<u64>().unwrap()).collect::<Vec<_>>();
+    let data = data
+        .iter()
+        .map(|s| s.parse::<u64>().unwrap())
+        .collect::<Vec<_>>();
 
     let mut intmap: IntMap<u64, Vec<u64>> = IntMap::new();
 
@@ -15,8 +18,7 @@ fn count_instances(mut data: Vec<String>) -> u64 {
     for i in data {
         if i == prev_i {
             counter += 1;
-        }
-        else {
+        } else {
             intmap.entry(counter).or_insert_with(Vec::new).push(prev_i);
             counter = 1;
             prev_i = i;
@@ -24,16 +26,18 @@ fn count_instances(mut data: Vec<String>) -> u64 {
     }
 
     let mut keys = IntMap::keys(&intmap).collect::<Vec<_>>();
-    keys.sort();
+    if p2 {
+        keys.sort_by(|a, b| b.cmp(a));
+    } else {
+        keys.sort()
+    }
 
     let mut ids = Vec::new();
     let limit = 3;
 
-    // Delete `rev` for part 2
-    for k in keys.iter().rev() {
-        ids.append(intmap.get_mut(*k).unwrap());
-        if ids.len() >= limit
-        {
+    for k in keys {
+        ids.append(intmap.get_mut(k).unwrap());
+        if ids.len() >= limit {
             break;
         }
     }
@@ -61,6 +65,19 @@ fn main() {
         _ => "/inputs/input".to_string(),
     };
     let data = parse_input(input_file);
-    let res = count_instances(data);
-    println!("RESULT {res}");
+    let p1 = count_instances(data.clone(), false);
+    let p2 = count_instances(data.clone(), true);
+    println!("PART 1 {p1} == PART 2 {p2}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test() {
+        let test_in = parse_input("./inputs/example".to_string());
+        assert_eq!(count_instances(test_in.clone(), false), 186276);
+        assert_eq!(count_instances(test_in, true), 193050);
+    }
 }

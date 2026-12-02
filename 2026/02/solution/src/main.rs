@@ -136,3 +136,24 @@ fn main() {
     let res2 = rearrange_program(data);
     println!("PART 2 {res2}");
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_p1() {
+        assert_eq!(count_steps("obbvb".to_string()), 16);
+        assert_eq!(count_steps("roygbv".to_string()), 11);
+        assert_eq!(count_steps("vbgyor".to_string()), 30);
+        assert_eq!(count_steps("vvvvvv".to_string()), 35);
+    }
+
+    #[test]
+    fn test_p2() {
+        assert_eq!(rearrange_program("rybryb".to_string()), 32);
+        assert_eq!(rearrange_program("vrvbvg".to_string()), 33);
+        assert_eq!(rearrange_program("groovyyoyo".to_string()), 55);
+        assert_eq!(rearrange_program("roygbvroygbvroygbv".to_string()), 103);
+    }
+}
