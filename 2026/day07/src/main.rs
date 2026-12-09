@@ -38,6 +38,10 @@ fn parse_commands(data: &str) -> Coms<'_> {
                 .collect();
             let loc = Loc::Off(&node_from, offs[0], offs[1]);
             res.insert(node, loc);
+
+            if !res.contains_key(node_from) {
+                res.insert(node_from, Loc::Off(&node, -offs[0], -offs[1]));
+            }
         } else if let Some((_, [node, node_a, node_b])) =
             re_mid.captures(line).map(|caps| caps.extract())
         {
@@ -54,7 +58,10 @@ fn solve_node(node: &str, coms: &mut Coms) -> (u32, u32) {
         Loc::Pos(x, y) => return (x, y),
         Loc::Off(on, ox, oy) => {
             let (on_x, on_y) = solve_node(on, coms);
-            (on_x.checked_add_signed(ox).unwrap(), on_y.checked_add_signed(oy).unwrap())
+            (
+                on_x.checked_add_signed(ox).unwrap(),
+                on_y.checked_add_signed(oy).unwrap(),
+            )
         }
         Loc::Mid(na, nb) => {
             let (xa, ya) = solve_node(na, coms);

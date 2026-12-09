@@ -26,6 +26,7 @@ fn parse_props(data: &str) -> PassProps {
     }
 }
 
+// Part 1
 fn gen_pass(props: PassProps) -> String {
     let mut count = 0;
     let mut pass = props.seed;
@@ -45,6 +46,27 @@ fn get_password(data: &str) -> String {
     gen_pass(props)
 }
 
+// Part 2
+fn gen_pass_smart(props: PassProps) -> String {
+    let needed = props.start + props.length;
+    let steps_needed = {
+        let mut i = 1;
+        let mut got = props.seed.len();
+        while got < needed {
+            got += i;
+            i += 1;
+        }
+        println!("NEEDED {needed} GOT {got} I {i}");
+        i
+    };
+    "42".to_string()
+
+}
+fn get_password_smart(data: &str) -> String {
+    gen_pass_smart(parse_props(&data))
+}
+
+
 fn parse_input(file_name: String) -> String {
     std::fs::read_to_string(&file_name)
         .unwrap_or_else(|err| {
@@ -61,8 +83,10 @@ fn main() {
         _ => "./inputs/input".to_string(),
     };
     let data = parse_input(input_file);
-    let p1 = get_password(&data);
-    println!("PART 1 {p1}");
+    //let p1 = get_password(&data);
+    //println!("PART 1 {p1}");
+    let p2 = get_password_smart(&data);
+    println!("PART 2 {p2}");
 }
 
 #[cfg(test)]
